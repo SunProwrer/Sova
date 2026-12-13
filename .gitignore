@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+*.db
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+uploads/
+playwright-report/
+test-results/
+.DS_Store

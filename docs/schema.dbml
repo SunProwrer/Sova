@@ -1,0 +1,118 @@
+Table access_types {
+  code varchar(24) [pk, not null]
+}
+
+Table answer_types {
+  code varchar(24) [pk, not null]
+}
+
+Table quiz_statuses {
+  code varchar(24) [pk, not null]
+}
+
+Table session_statuses {
+  code varchar(24) [pk, not null]
+}
+
+Table users {
+  id integer [pk, increment, not null]
+  login varchar(80) [not null, unique]
+  password_hash varchar(250) [not null]
+  created_at float [not null]
+}
+
+Table quizzes {
+  id integer [pk, increment, not null]
+  owner_id integer [not null]
+  title varchar(200) [not null]
+  access varchar(24) [not null]
+  status varchar(24) [not null]
+  room_secret text
+  seconds integer
+  created_at float [not null]
+  deleted boolean [not null]
+}
+
+Table game_sessions {
+  id integer [pk, increment, not null]
+  quiz_id integer [not null]
+  owner_id integer [not null]
+  room_code varchar(6) [unique]
+  original_code varchar(6) [not null]
+  status varchar(24) [not null]
+  access varchar(24) [not null]
+  room_secret text
+  snapshot json [not null]
+  current integer [not null]
+  revealed boolean [not null]
+  deadline float
+  remaining float
+  created_at float [not null]
+  started_at float
+  ended_at float
+  version integer [not null]
+}
+
+Table questions {
+  id integer [pk, increment, not null]
+  quiz_id integer [not null]
+  position integer [not null]
+  text text [not null]
+  image varchar(200)
+  answer_type varchar(24) [not null]
+  points integer [not null]
+  indexes {
+    (quiz_id, position) [unique]
+  }
+}
+
+Table answer_options {
+  id integer [pk, increment, not null]
+  question_id integer [not null]
+  position integer [not null]
+  text text [not null]
+  image varchar(200)
+  correct boolean [not null]
+  indexes {
+    (question_id, position) [unique]
+  }
+}
+
+Table participants {
+  id integer [pk, increment, not null]
+  session_id integer [not null]
+  name varchar(60) [not null]
+  score integer [not null]
+  joined_at float [not null]
+  indexes {
+    (session_id, name) [unique]
+  }
+}
+
+Table participant_answers {
+  id integer [pk, increment, not null]
+  participant_id integer [not null]
+  session_id integer [not null]
+  question_index integer [not null]
+  selected json [not null]
+  correct boolean [not null]
+  points integer [not null]
+  answered_at float [not null]
+  indexes {
+    (participant_id, question_index) [unique]
+  }
+}
+
+Ref: quizzes.owner_id > users.id
+Ref: quizzes.access > access_types.code
+Ref: quizzes.status > quiz_statuses.code
+Ref: game_sessions.quiz_id > quizzes.id
+Ref: game_sessions.owner_id > users.id
+Ref: game_sessions.status > session_statuses.code
+Ref: game_sessions.access > access_types.code
+Ref: questions.quiz_id > quizzes.id
+Ref: questions.answer_type > answer_types.code
+Ref: answer_options.question_id > questions.id
+Ref: participants.session_id > game_sessions.id
+Ref: participant_answers.participant_id > participants.id
+Ref: participant_answers.session_id > game_sessions.id
